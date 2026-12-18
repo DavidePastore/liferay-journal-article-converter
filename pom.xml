@@ -160,21 +160,21 @@
 		<dependency>
 		    <groupId>com.liferay</groupId>
 		    <artifactId>com.liferay.journal.api</artifactId>
-		    <version>37.2.0</version>
+		    <version>39.1.0</version>
 		    <scope>provided</scope>
 		</dependency>
 
 		<dependency>
 		    <groupId>com.liferay.portal</groupId>
 		    <artifactId>com.liferay.portal.kernel</artifactId>
-		    <version>156.0.0</version>
+		    <version>166.0.0</version>
 		    <scope>provided</scope>
 		</dependency>
 
 		<dependency>
 		    <groupId>com.liferay</groupId>
 		    <artifactId>com.liferay.dynamic.data.mapping.api</artifactId>
-		    <version>33.1.0</version>
+		    <version>35.2.1</version>
 		    <scope>provided</scope>
 		</dependency>
 
@@ -184,13 +184,13 @@
 			     Versions from the Liferay 7.4 GA132 BOM (release.portal.bom 7.4.3.132). -->
 			<groupId>com.liferay</groupId>
 			<artifactId>com.liferay.petra.string</artifactId>
-			<version>5.3.5</version>
+			<version>5.3.7</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.liferay</groupId>
 			<artifactId>com.liferay.petra.sql.dsl.api</artifactId>
-			<version>7.0.1</version>
+			<version>8.0.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
