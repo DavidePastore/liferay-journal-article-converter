@@ -17,9 +17,9 @@ Pick the version that matches your Liferay:
 
 | Liferay | Version | Branch | Java |
 |---|---|---|---|
-| 7.4 | 7.4.x (first release, 7.4.0, not published yet) | [`7.4.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.4.x) | 17+ |
-| 7.2 | 7.2.1 | [`7.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.x) | 8+ |
-| 6.2 | 6.2.0 | [`6.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/6.x) | 7+ |
+| 7.4 | 7.4.0 | [`7.4.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.4.x) | 17+ |
+| 7.2 | 7.2.1 | [`7.2.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.2.x) | 8+ |
+| 6.2 | 6.2.0 | [`6.2.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/6.2.x) | 7+ |
 
 If you use Maven to manage the dependencies in your Java project (and you should!), you do not need to download; just place the following into your POM's <dependencies> section:
 ```xml
