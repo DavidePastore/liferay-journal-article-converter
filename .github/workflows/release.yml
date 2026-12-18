@@ -2,14 +2,14 @@ name: Release
 
 # Publishes a release to Maven Central when a vMAJOR.MINOR.PATCH tag is created
 # on this branch, e.g. by creating a GitHub Release with tag v7.2.1 that
-# targets 7.x. See "Releasing" in the README.
+# targets 7.2.x. See "Releasing" in the README.
 on:
   push:
     tags: [ 'v*' ]
 
 env:
-  RELEASE_BRANCH: 7.x
-  NEXT_MILESTONE: 7-next
+  RELEASE_BRANCH: 7.2.x
+  NEXT_MILESTONE: 7.2-next
 
 permissions:
   contents: read

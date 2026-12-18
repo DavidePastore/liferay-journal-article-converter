@@ -1,7 +1,7 @@
 # liferay-journal-article-converter
-[![Continuous Integration](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml/badge.svg?branch=7.x)](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml?query=branch%3A7.x)
-[![codecov](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/branch/7.x/graph/badge.svg)](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/tree/7.x)
-[![Known Vulnerabilities](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter/7.x/badge.svg)](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter/7.x)
+[![Continuous Integration](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml/badge.svg?branch=7.2.x)](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml?query=branch%3A7.2.x)
+[![codecov](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/branch/7.2.x/graph/badge.svg)](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/tree/7.2.x)
+[![Known Vulnerabilities](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter/7.2.x/badge.svg)](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter/7.2.x)
 
 This project converts a Liferay Journal Article to a Custom Java Object.
 
@@ -282,10 +282,10 @@ System.out.println(nestedBar); //[myBoolean = true, myText = Nested Text :)]
 
 Releases are published to Maven Central by the [Release workflow](.github/workflows/release.yml) when a `vMAJOR.MINOR.PATCH` tag is created on this branch.
 
-1. Check that the version in `pom.xml` on `7.x` is the version to release plus `-SNAPSHOT`, for example `7.2.1-SNAPSHOT` for `v7.2.1`.
-2. On GitHub, open **Releases → Draft a new release**, create the tag `v7.2.1` with `7.x` as the target, and publish the release.
-3. The workflow checks that the tag is on `7.x` and matches the pom, sets the version to `7.2.1`, then builds, signs and publishes it, waiting until Maven Central confirms the release is live.
-4. It then closes the `7-next` milestone as `7.2.1`, creates a new `7-next`, and opens a pull request that moves `7.x` to `7.2.2-SNAPSHOT`. GitHub doesn't start CI on pull requests opened by GitHub Actions, so close and reopen that pull request to run the required checks, then merge it.
+1. Check that the version in `pom.xml` on `7.2.x` is the version to release plus `-SNAPSHOT`, for example `7.2.1-SNAPSHOT` for `v7.2.1`.
+2. On GitHub, open **Releases → Draft a new release**, create the tag `v7.2.1` with `7.2.x` as the target, and publish the release.
+3. The workflow checks that the tag is on `7.2.x` and matches the pom, sets the version to `7.2.1`, then builds, signs and publishes it, waiting until Maven Central confirms the release is live.
+4. It then closes the `7.2-next` milestone as `7.2.1`, creates a new `7.2-next`, and opens a pull request that moves `7.2.x` to `7.2.2-SNAPSHOT`. GitHub doesn't start CI on pull requests opened by GitHub Actions, so close and reopen that pull request to run the required checks, then merge it.
 
 The first two numbers of a version match the supported Liferay version (`7.2.x` is for Liferay 7.2), and the last number counts this library's releases for it.
 
