@@ -1,7 +1,7 @@
 name: Milestone
 
 # Gives a new pull request the "-next" milestone of the release line it targets
-# (6.x -> 6-next, 7.x -> 7-next, 7.4.x -> 7.4-next) unless it already has one.
+# (6.2.x -> 6.2-next, 7.2.x -> 7.2-next, 7.4.x -> 7.4-next) unless it already has one.
 # This covers Dependabot's pull requests, which cannot name the milestone
 # themselves: dependabot.yml takes a milestone number, and each release replaces
 # "-next" with a new milestone.
