@@ -1,0 +1,44 @@
+name: Milestone
+
+# Gives a new pull request the "-next" milestone of the release line it targets
+# (6.x -> 6-next, 7.x -> 7-next, 7.4.x -> 7.4-next) unless it already has one.
+# This covers Dependabot's pull requests, which cannot name the milestone
+# themselves: dependabot.yml takes a milestone number, and each release replaces
+# "-next" with a new milestone.
+#
+# pull_request_target runs this file from the default branch with a token that
+# can write, also for Dependabot and forks. It never checks out or runs the pull
+# request's code.
+on:
+  pull_request_target:
+    types: [ opened, reopened ]
+
+permissions: {}
+
+jobs:
+  milestone:
+    if: github.event.pull_request.milestone == null
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Set the release line's next milestone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          case "$BASE" in
+            *.x) MILESTONE="${BASE%.x}-next" ;;
+            *) echo "$BASE is not a release branch, leaving the milestone unset"; exit 0 ;;
+          esac
+          ID=$(gh api "repos/$REPO/milestones?state=open&per_page=100" \
+            --jq "map(select(.title == \"$MILESTONE\")) | .[0].number // empty")
+          if [ -z "$ID" ]; then
+            echo "::warning::No open milestone named $MILESTONE"
+            exit 0
+          fi
+          gh api -X PATCH "repos/$REPO/issues/$NUMBER" -F milestone="$ID" > /dev/null
+          echo "Set milestone $MILESTONE on #$NUMBER"

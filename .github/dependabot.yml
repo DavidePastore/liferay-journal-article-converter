@@ -1,0 +1,79 @@
+# Dependency updates for every release line. Dependabot reads this file from the
+# default branch (7.4.x) only, so it lists all three branches.
+#
+# Each line is built for one Liferay version, so the maintenance lines never get
+# Liferay API updates: a newer kernel or journal API means a newer Liferay, which
+# belongs on its own branch (see #36 and #47).
+#
+# New pull requests get their branch's "-next" milestone from
+# .github/workflows/milestone.yml.
+version: 2
+updates:
+  # Liferay 7.4
+  - package-ecosystem: maven
+    directory: /
+    target-branch: 7.4.x
+    schedule:
+      interval: weekly
+    groups:
+      # Liferay's APIs should move together, matching one Liferay 7.4 release
+      # (release.portal.bom).
+      liferay:
+        patterns: [ "com.liferay*" ]
+      maven-plugins:
+        patterns: [ "org.apache.maven.plugins:*", "org.jacoco:*", "org.sonatype.central:*" ]
+    ignore:
+      # Test-only stand-ins for what the portal provides; the next majors move to
+      # the jakarta.* namespace that Liferay 7.4 does not use.
+      - dependency-name: "javax.portlet:portlet-api"
+        update-types: [ "version-update:semver-major" ]
+      - dependency-name: "org.apache.tomcat:tomcat-servlet-api"
+        update-types: [ "version-update:semver-major" ]
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: 7.4.x
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: [ "*" ]
+
+  # Liferay 7.2 (maintenance)
+  - package-ecosystem: maven
+    directory: /
+    target-branch: 7.x
+    schedule:
+      interval: monthly
+    groups:
+      maven-plugins:
+        patterns: [ "org.apache.maven.plugins:*", "org.jacoco:*", "org.sonatype.central:*" ]
+    ignore:
+      - dependency-name: "com.liferay*"
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: 7.x
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: [ "*" ]
+
+  # Liferay 6.2 (maintenance)
+  - package-ecosystem: maven
+    directory: /
+    target-branch: 6.x
+    schedule:
+      interval: monthly
+    groups:
+      maven-plugins:
+        patterns: [ "org.apache.maven.plugins:*", "org.jacoco:*", "org.sonatype.central:*" ]
+    ignore:
+      - dependency-name: "com.liferay*"
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: 6.x
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns: [ "*" ]
