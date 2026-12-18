@@ -10,6 +10,9 @@ jobs:
       matrix:
         java: [ 8, 11, 17 ]
     name: Java ${{ matrix.java }} test
+    permissions:
+      contents: read
+      id-token: write # lets codecov-action authenticate with OIDC, no token secret needed
     steps:
       - uses: actions/checkout@v7
       - name: Setup Java
@@ -22,10 +25,14 @@ jobs:
         run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -V
       - name: Launch tests
         run: mvn -B test
-      - name: Codecov Parallel
-        uses: codecov/codecov-action@v2
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        # Coverage upload problems (Codecov outage, no OIDC token on fork or
+        # Dependabot PRs) must not fail the required Java checks.
+        continue-on-error: true
         with:
-          file: ./**/target/site/jacoco/jacoco.xml
-          name: codecov
-      - name: Upload coverage data
-        run: bash <(curl -s https://codecov.io/bash)
+          use_oidc: true
+          files: ./target/site/jacoco/jacoco.xml
+          disable_search: true
+          flags: java${{ matrix.java }}
+          fail_ci_if_error: true
