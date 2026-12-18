@@ -27,7 +27,7 @@ If you use Maven to manage the dependencies in your Java project (and you should
   <!-- Liferay Journal Article Converter library -->
   <groupId>com.github.davidepastore</groupId>
   <artifactId>liferay-journal-article-converter</artifactId>
-  <version>7.2.1</version>
+  <version>7.4.0</version>
 </dependency>
 ```
 
