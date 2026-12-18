@@ -38,9 +38,13 @@ jobs:
           java-version: 8
           cache: maven
           server-id: central
-          server-username: CENTRAL_TOKEN_USERNAME
-          server-password: CENTRAL_TOKEN_PASSWORD
+          server-username-env-var: CENTRAL_TOKEN_USERNAME
+          server-password-env-var: CENTRAL_TOKEN_PASSWORD
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          # Without this, setup-java assumes GPG_PASSPHRASE and adds a settings.xml
+          # profile that makes maven-gpg-plugin ignore MAVEN_GPG_PASSPHRASE, so
+          # signing fails with "No pinentry".
+          gpg-passphrase-env-var: MAVEN_GPG_PASSPHRASE
       - name: Check the tag against the branch and the pom version
         id: version
         run: |
