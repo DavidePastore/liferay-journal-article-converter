@@ -1,6 +1,6 @@
 # liferay-journal-article-converter
-[![Continuous Integration](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml/badge.svg?branch=6.x)](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml?query=branch%3A6.x)
-[![codecov](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/branch/6.x/graph/badge.svg)](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/tree/6.x)
+[![Continuous Integration](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml/badge.svg?branch=6.2.x)](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml?query=branch%3A6.2.x)
+[![codecov](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/branch/6.2.x/graph/badge.svg)](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/tree/6.2.x)
 [![Known Vulnerabilities](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter/badge.svg)](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter)
 
 This project converts a Liferay Journal Article to a Custom Java Object.
@@ -282,10 +282,10 @@ System.out.println(nestedBar); //[myBoolean = true, myText = Nested Text :), doc
 
 Releases are published to Maven Central by the [Release workflow](.github/workflows/release.yml) when a `vMAJOR.MINOR.PATCH` tag is created on this branch.
 
-1. Check that the version in `pom.xml` on `6.x` is the version to release plus `-SNAPSHOT`, for example `6.2.0-SNAPSHOT` for `v6.2.0`.
-2. On GitHub, open **Releases → Draft a new release**, create the tag `v6.2.0` with `6.x` as the target, and publish the release.
-3. The workflow checks that the tag is on `6.x` and matches the pom, sets the version to `6.2.0`, then builds, signs and publishes it, waiting until Maven Central confirms the release is live.
-4. It then closes the `6-next` milestone as `6.2.0`, creates a new `6-next`, and opens a pull request that moves `6.x` to `6.2.1-SNAPSHOT`. GitHub doesn't start CI on pull requests opened by GitHub Actions, so close and reopen that pull request to run the required checks, then merge it.
+1. Check that the version in `pom.xml` on `6.2.x` is the version to release plus `-SNAPSHOT`, for example `6.2.0-SNAPSHOT` for `v6.2.0`.
+2. On GitHub, open **Releases → Draft a new release**, create the tag `v6.2.0` with `6.2.x` as the target, and publish the release.
+3. The workflow checks that the tag is on `6.2.x` and matches the pom, sets the version to `6.2.0`, then builds, signs and publishes it, waiting until Maven Central confirms the release is live.
+4. It then closes the `6.2-next` milestone as `6.2.0`, creates a new `6.2-next`, and opens a pull request that moves `6.2.x` to `6.2.1-SNAPSHOT`. GitHub doesn't start CI on pull requests opened by GitHub Actions, so close and reopen that pull request to run the required checks, then merge it.
 
 The first two numbers of a version match the supported Liferay version (`6.2.x` is for Liferay 6.2), and the last number counts this library's releases for it.
 
