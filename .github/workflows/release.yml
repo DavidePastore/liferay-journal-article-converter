@@ -1,15 +1,15 @@
 name: Release
 
 # Publishes a release to Maven Central when a vMAJOR.MINOR.PATCH tag is created
-# on this branch, e.g. by creating a GitHub Release with tag v7.2.1 that
-# targets 7.x. See "Releasing" in the README.
+# on this branch, e.g. by creating a GitHub Release with tag v7.4.0 that
+# targets 7.4.x. See "Releasing" in the README.
 on:
   push:
     tags: [ 'v*' ]
 
 env:
-  RELEASE_BRANCH: 7.x
-  NEXT_MILESTONE: 7-next
+  RELEASE_BRANCH: 7.4.x
+  NEXT_MILESTONE: 7.4-next
 
 permissions:
   contents: read
@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 8
+          java-version: 17
           cache: maven
           server-id: central
           server-username-env-var: CENTRAL_TOKEN_USERNAME
@@ -91,7 +91,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 8
+          java-version: 17
           cache: maven
       - name: Close the milestone as the released version
         run: |
