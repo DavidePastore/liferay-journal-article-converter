@@ -278,6 +278,23 @@ System.out.println(nestedBar); //[myBoolean = true, myText = Nested Text :), doc
 ```
 
 
+## Releasing
+
+Releases are published to Maven Central by the [Release workflow](.github/workflows/release.yml) when a `vMAJOR.MINOR.PATCH` tag is created on this branch.
+
+1. Check that the version in `pom.xml` on `6.x` is the version to release plus `-SNAPSHOT`, for example `6.2.0-SNAPSHOT` for `v6.2.0`.
+2. On GitHub, open **Releases → Draft a new release**, create the tag `v6.2.0` with `6.x` as the target, and publish the release.
+3. The workflow checks that the tag is on `6.x` and matches the pom, sets the version to `6.2.0`, then builds, signs and publishes it, waiting until Maven Central confirms the release is live.
+4. It then closes the `6-next` milestone as `6.2.0`, creates a new `6-next`, and opens a pull request that moves `6.x` to `6.2.1-SNAPSHOT`. GitHub doesn't start CI on pull requests opened by GitHub Actions, so close and reopen that pull request to run the required checks, then merge it.
+
+The first two numbers of a version match the supported Liferay version (`6.2.x` is for Liferay 6.2), and the last number counts this library's releases for it.
+
+One-time setup, in **Settings → Environments → `maven-central`** (restrict it to `v*` tags):
+
+- `CENTRAL_TOKEN_USERNAME` and `CENTRAL_TOKEN_PASSWORD`: a user token from the [Sonatype Central Portal](https://central.sonatype.com/).
+- `GPG_PRIVATE_KEY`: the ASCII-armored signing key (`gpg --armor --export-secret-keys <key id>`). Its public key must be on a public key server such as keys.openpgp.org.
+- `GPG_PASSPHRASE`: the passphrase of that key.
+
 ## Issues
 
 If you find problems, please open an issue [here](https://github.com/DavidePastore/liferay-journal-article-converter/issues).
