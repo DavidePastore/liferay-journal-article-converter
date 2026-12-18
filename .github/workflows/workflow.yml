@@ -1,0 +1,31 @@
+name: Continuous Integration
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ 8, 11, 17 ]
+    name: Java ${{ matrix.java }} test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Install Maven dependencies
+        run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -V
+      - name: Launch tests
+        run: mvn -B test
+      - name: Codecov Parallel
+        uses: codecov/codecov-action@v2
+        with:
+          file: ./**/target/site/jacoco/jacoco.xml
+          name: codecov
+      - name: Upload coverage data
+        run: bash <(curl -s https://codecov.io/bash)
