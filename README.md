@@ -1,6 +1,6 @@
 # liferay-journal-article-converter
-[![Continuous Integration](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/worflow.yml/badge.svg)](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/worflow.yml)
-[![Coverage Status](https://coveralls.io/repos/github/DavidePastore/liferay-journal-article-converter/badge.svg?branch=master)](https://coveralls.io/github/DavidePastore/liferay-journal-article-converter?branch=master)
+[![Continuous Integration](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml/badge.svg)](https://github.com/DavidePastore/liferay-journal-article-converter/actions/workflows/workflow.yml)
+[![codecov](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter/branch/master/graph/badge.svg)](https://codecov.io/gh/DavidePastore/liferay-journal-article-converter)
 [![Known Vulnerabilities](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter/badge.svg)](https://snyk.io/test/github/davidepastore/liferay-journal-article-converter)
 
 This project converts a Liferay Journal Article to a Custom Java Object.
