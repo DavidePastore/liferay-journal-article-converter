@@ -1,0 +1,123 @@
+name: Release
+
+# Publishes a release to Maven Central when a vMAJOR.MINOR.PATCH tag is created
+# on this branch, e.g. by creating a GitHub Release with tag v7.2.1 that
+# targets 7.x. See "Releasing" in the README.
+on:
+  push:
+    tags: [ 'v*' ]
+
+env:
+  RELEASE_BRANCH: 7.x
+  NEXT_MILESTONE: 7-next
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to Maven Central
+    runs-on: ubuntu-24.04
+    # Holds the publishing secrets; restrict it to v* tags (and optionally
+    # require approval) in Settings -> Environments.
+    environment: maven-central
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_TOKEN_USERNAME
+          server-password: CENTRAL_TOKEN_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+      - name: Check the tag against the branch and the pom version
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME is not of the form vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$RELEASE_BRANCH"; then
+            echo "::error::Tag $GITHUB_REF_NAME does not point to a commit on the $RELEASE_BRANCH branch"
+            exit 1
+          fi
+          POM_VERSION=$(mvn -B -q org.apache.maven.plugins:maven-help-plugin:3.6.0:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "$POM_VERSION" != "$VERSION-SNAPSHOT" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME needs the pom at $VERSION-SNAPSHOT, but it is $POM_VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Set the release version
+        run: mvn -B -q org.codehaus.mojo:versions-maven-plugin:2.26.0:set -DnewVersion="${{ steps.version.outputs.version }}" -DgenerateBackupPoms=false
+      - name: Build, sign and publish
+        run: mvn -B -Prelease deploy
+        env:
+          CENTRAL_TOKEN_USERNAME: ${{ secrets.CENTRAL_TOKEN_USERNAME }}
+          CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+  next-version:
+    name: Start the next development version
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write # milestones
+    env:
+      VERSION: ${{ needs.publish.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_BRANCH }}
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 8
+          cache: maven
+      - name: Close the milestone as the released version
+        run: |
+          API="repos/$GITHUB_REPOSITORY/milestones"
+          number_of() { gh api "$API?state=all&per_page=100" --jq ".[] | select(.title == \"$1\") | .number"; }
+          NEXT=$(number_of "$NEXT_MILESTONE")
+          if [ -n "$(number_of "$VERSION")" ]; then
+            echo "Milestone $VERSION already exists, leaving it as is"
+          elif [ -n "$NEXT" ]; then
+            gh api -X PATCH "$API/$NEXT" -f title="$VERSION" -f state=closed > /dev/null
+            echo "Renamed milestone $NEXT_MILESTONE to $VERSION and closed it"
+          fi
+          if [ -z "$(number_of "$NEXT_MILESTONE")" ]; then
+            gh api -X POST "$API" -f title="$NEXT_MILESTONE" > /dev/null
+            echo "Created milestone $NEXT_MILESTONE"
+          fi
+      - name: Open a pull request for the next SNAPSHOT version
+        run: |
+          NEXT_VERSION="${VERSION%.*}.$(( ${VERSION##*.} + 1 ))-SNAPSHOT"
+          BRANCH="release/$NEXT_VERSION"
+          git switch -c "$BRANCH"
+          mvn -B -q org.codehaus.mojo:versions-maven-plugin:2.26.0:set -DnewVersion="$NEXT_VERSION" -DgenerateBackupPoms=false
+          # Show the released version in the README's Install snippet.
+          perl -0pi -e "s#(<artifactId>liferay-journal-article-converter</artifactId>\r?\n\s*<version>)[^<]+(</version>)#\${1}$VERSION\${2}#" README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Start $NEXT_VERSION development" -m "$VERSION has been released to Maven Central."
+          git push origin "$BRANCH"
+          gh pr create --base "$RELEASE_BRANCH" --head "$BRANCH" --milestone "$NEXT_MILESTONE" \
+            --title "Start $NEXT_VERSION development" \
+            --body "$VERSION was published to Maven Central by [this release run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). This sets the version to \`$NEXT_VERSION\` and shows \`$VERSION\` in the README's Install section.
+
+          Pull requests opened by GitHub Actions don't start CI, so the required checks won't run on their own: close and reopen this pull request to run them."
