@@ -61,7 +61,7 @@ public class JournalArticleConverterTest extends TestCase {
 		MockedJournalArticle article = new MockedJournalArticle();
 		article.setContent(content);
 		SimpleTestJournalArticle testJournalArticle = new SimpleTestJournalArticle();
-		testJournalArticle.fromJournalArticle(article);
+		testJournalArticle.fromJournalArticle(article.asJournalArticle());
 		String text = "English";
 
 		//String value
@@ -137,7 +137,7 @@ public class JournalArticleConverterTest extends TestCase {
 		String language = "ca";
 		TestJournalArticle testJournalArticle = new TestJournalArticle();
 		Locale locale = new Locale(language);
-		testJournalArticle.fromJournalArticle(article, locale);
+		testJournalArticle.fromJournalArticle(article.asJournalArticle(), locale);
 		List<String> text = new ArrayList<String>();
 		text.add("Catalan");
 		text.add("null");
@@ -159,7 +159,7 @@ public class JournalArticleConverterTest extends TestCase {
 		MockedJournalArticle article = new MockedJournalArticle();
 		article.setContent(content);
 		TestJournalArticle testJournalArticle = new TestJournalArticle();
-		testJournalArticle.fromJournalArticle(article);
+		testJournalArticle.fromJournalArticle(article.asJournalArticle());
 		List<String> text = new ArrayList<String>();
 		text.add("English");
 		text.add("Second text");
@@ -230,7 +230,7 @@ public class JournalArticleConverterTest extends TestCase {
 		MockedJournalArticle article = new MockedJournalArticle();
 		article.setContent(content);
 		NestedTestJournalArticle nestedTestJournalArticle = new NestedTestJournalArticle();
-		nestedTestJournalArticle.fromJournalArticle(article);
+		nestedTestJournalArticle.fromJournalArticle(article.asJournalArticle());
 		DocumentsAndMediaJournalArticle nestedJournalArticle = nestedTestJournalArticle.getDocumentsAndMedia();
 		//Nested value
 		assertTrue(nestedJournalArticle.getMyBoolean().booleanValue());
@@ -246,7 +246,7 @@ public class JournalArticleConverterTest extends TestCase {
 		MockedJournalArticle article = new MockedJournalArticle();
 		article.setContent(content);
 		MultiNestedTestFirstLevelJournalArticle nestedTestJournalArticle = new MultiNestedTestFirstLevelJournalArticle();
-		nestedTestJournalArticle.fromJournalArticle(article);
+		nestedTestJournalArticle.fromJournalArticle(article.asJournalArticle());
 
 		//Mock data
 		MultiNestedTestFirstLevelJournalArticle firstLevelJournalArticle = new MultiNestedTestFirstLevelJournalArticle();
@@ -271,7 +271,7 @@ public class JournalArticleConverterTest extends TestCase {
 		MockedJournalArticle article = new MockedJournalArticle();
 		article.setContent(content);
 		NestedListTestJournalArticle nestedListTestJournalArticle = new NestedListTestJournalArticle();
-		nestedListTestJournalArticle.fromJournalArticle(article);
+		nestedListTestJournalArticle.fromJournalArticle(article.asJournalArticle());
 		List<DocumentsAndMediaJournalArticle> documentsAndMediaList = new ArrayList<DocumentsAndMediaJournalArticle>();
 
 		DDMDocumentAndMedia ddmDocumentAndMedia = new DDMDocumentAndMedia();
@@ -307,7 +307,7 @@ public class JournalArticleConverterTest extends TestCase {
 	 * @return Returns the {@link File} instance.
 	 * @throws IOException
 	 */
-	private String getFileContent(String name) throws IOException{
+	protected String getFileContent(String name) throws IOException{
 		ClassLoader classLoader = getClass().getClassLoader();
 	    return IOUtils.toString(classLoader.getResourceAsStream(name));
 	}
