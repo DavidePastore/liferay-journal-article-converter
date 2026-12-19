@@ -36,3 +36,25 @@ jobs:
           disable_search: true
           flags: java${{ matrix.java }}
           fail_ci_if_error: true
+
+  # The jar targets Java 17 and is built against the latest quarterly release.
+  # This job builds and tests it against the oldest Liferay this line supports:
+  # DXP 2025.Q1, which has the same APIs as Liferay 7.4 GA132, on Java 17 and
+  # with the javax test libraries from before Liferay's move to Jakarta EE.
+  liferay-2025-q1:
+    runs-on: ubuntu-24.04
+    name: Java 17 test (Liferay 2025.Q1)
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - name: Install Maven dependencies
+        run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -V -Dliferay.javax -Dliferay.dxp.version=2025.q1.31
+      - name: Launch tests
+        run: mvn -B test -Dliferay.javax -Dliferay.dxp.version=2025.q1.31

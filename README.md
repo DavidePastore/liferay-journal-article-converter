@@ -21,7 +21,7 @@ Pick the version that matches your Liferay:
 | 7.2 | 7.2.1 | [`7.2.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.2.x) | 8+ |
 | 6.2 | 6.2.0 | [`6.2.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/6.2.x) | 7+ |
 
-`7.4.x` is built against the latest Liferay DXP quarterly release, currently 2026.Q4, set by `liferay.dxp.version` in `pom.xml`. It still targets Java 17, so it also runs on Liferay 7.4 GA132. Building it needs Java 21, and Maven downloads the Liferay APIs from [Liferay's repository](https://repository.liferay.com/nexus/content/groups/public/). Projects that use the library don't need that repository: the published pom has no Liferay BOMs or repositories, and the Liferay APIs are `provided`.
+`7.4.x` is built against the latest Liferay DXP quarterly release, currently 2026.Q4, set by `liferay.dxp.version` in `pom.xml`. It still targets Java 17, so it also runs on Liferay 7.4 GA132; CI also builds and tests it against DXP 2025.Q1, which has the same APIs as GA132, on Java 17. Building it needs Java 21, and Maven downloads the Liferay APIs from [Liferay's repository](https://repository.liferay.com/nexus/content/groups/public/). Projects that use the library don't need that repository: the published pom has no Liferay BOMs or repositories, and the Liferay APIs are `provided`.
 
 If you use Maven to manage the dependencies in your Java project (and you should!), you do not need to download; just place the following into your POM's <dependencies> section:
 ```xml
