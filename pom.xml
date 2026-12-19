@@ -11,11 +11,47 @@
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Liferay DXP quarterly release whose APIs this is built against: one version for every
+		     Liferay artifact, from the release.dxp.bom and release.dxp.bom.third.party BOMs. -->
+		<liferay.dxp.version>2026.q4.3</liferay.dxp.version>
+		<!-- The jar still targets Java 17, so it also runs on Liferay 7.4 GA132. Building and testing
+		     need Java 21, because the quarterly releases' APIs are Java 21 class files. -->
 		<maven.compiler.release>17</maven.compiler.release>
-		<!-- Liferay 7.4's StringBundler (used by the kernel's LogFactoryUtil) needs java.lang.invoke
+		<!-- Liferay's StringBundler (used by the kernel's LogFactoryUtil) needs java.lang.invoke
 		     opened, as the portal JVM does. jacoco's prepare-agent prepends its agent to this property. -->
 		<argLine>--add-opens java.base/java.lang.invoke=ALL-UNNAMED</argLine>
 	</properties>
+
+	<repositories>
+		<!-- Liferay publishes the quarterly releases' artifacts here, not on Maven Central. The public group
+		     also has the third-party artifacts their BOMs name, such as the Jakarta portlet API. -->
+		<repository>
+			<id>liferay-public</id>
+			<url>https://repository.liferay.com/nexus/content/groups/public/</url>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+	</repositories>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.liferay.portal</groupId>
+				<artifactId>release.dxp.bom</artifactId>
+				<version>${liferay.dxp.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.liferay.portal</groupId>
+				<artifactId>release.dxp.bom.third.party</artifactId>
+				<version>${liferay.dxp.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<licenses>
 		<license>
@@ -106,6 +142,37 @@
 					</execution>
 				</executions>
 			</plugin>
+			<plugin>
+				<!-- Install and publish a pom with every version resolved and without the Liferay BOM imports
+				     and repository: otherwise projects using this library would need Liferay's repository
+				     just to read its pom. -->
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>flatten-maven-plugin</artifactId>
+				<version>1.10.1</version>
+				<configuration>
+					<flattenMode>ossrh</flattenMode>
+					<pomElements>
+						<dependencyManagement>remove</dependencyManagement>
+						<repositories>remove</repositories>
+					</pomElements>
+				</configuration>
+				<executions>
+					<execution>
+						<id>flatten</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>flatten</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>flatten-clean</id>
+						<phase>clean</phase>
+						<goals>
+							<goal>clean</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
 		</plugins>
 	</build>
 
@@ -157,53 +224,71 @@
 		    <artifactId>gson</artifactId>
 		    <version>2.15.0</version>
 		</dependency>
+		<!-- Liferay APIs: versions from the Liferay BOMs (liferay.dxp.version) -->
 		<dependency>
-		    <groupId>com.liferay</groupId>
-		    <artifactId>com.liferay.journal.api</artifactId>
-		    <version>37.2.0</version>
-		    <scope>provided</scope>
+			<groupId>com.liferay</groupId>
+			<artifactId>com.liferay.journal.api</artifactId>
+			<scope>provided</scope>
 		</dependency>
-
 		<dependency>
-		    <groupId>com.liferay.portal</groupId>
-		    <artifactId>com.liferay.portal.kernel</artifactId>
-		    <version>156.0.0</version>
-		    <scope>provided</scope>
+			<groupId>com.liferay.portal</groupId>
+			<artifactId>com.liferay.portal.kernel</artifactId>
+			<scope>provided</scope>
 		</dependency>
-
 		<dependency>
-		    <groupId>com.liferay</groupId>
-		    <artifactId>com.liferay.dynamic.data.mapping.api</artifactId>
-		    <version>33.1.0</version>
-		    <scope>provided</scope>
+			<groupId>com.liferay</groupId>
+			<artifactId>com.liferay.dynamic.data.mapping.api</artifactId>
+			<scope>provided</scope>
 		</dependency>
 
 		<!-- Test -->
+		<!-- Libraries the kernel and journal API need outside a portal, which provides them at runtime.
+		     Versions from the Liferay BOMs (liferay.dxp.version). -->
 		<dependency>
-			<!-- Liferay libraries the kernel and journal API need outside a portal, which provides them at runtime.
-			     Versions from the Liferay 7.4 GA132 BOM (release.portal.bom 7.4.3.132). -->
 			<groupId>com.liferay</groupId>
 			<artifactId>com.liferay.petra.string</artifactId>
-			<version>5.3.5</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>com.liferay</groupId>
 			<artifactId>com.liferay.petra.sql.dsl.api</artifactId>
-			<version>7.0.1</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<!-- From the Liferay 7.4 GA132 third-party BOM (release.portal.bom.third.party 7.4.3.132) -->
-			<groupId>javax.portlet</groupId>
-			<artifactId>portlet-api</artifactId>
-			<version>3.0.1</version>
+			<groupId>com.liferay</groupId>
+			<artifactId>com.liferay.petra.concurrent</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.liferay</groupId>
+			<artifactId>com.liferay.petra.io</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<!-- Type used by the kernel's log wrapper; outside OSGi it finds no tracker and logs without context -->
+			<groupId>com.liferay</groupId>
+			<artifactId>com.liferay.osgi.service.tracker.collections</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<!-- The kernel's LogFactoryUtil logs through Log4j 2 -->
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.logging.log4j</groupId>
+			<artifactId>log4j-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.liferay.jakarta.portlet</groupId>
+			<artifactId>com.liferay.jakarta.portlet-api</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.tomcat</groupId>
 			<artifactId>tomcat-servlet-api</artifactId>
-			<version>9.0.125</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

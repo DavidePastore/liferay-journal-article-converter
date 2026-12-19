@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
           cache: maven
           server-id: central
           server-username-env-var: CENTRAL_TOKEN_USERNAME
@@ -91,7 +91,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
           cache: maven
       - name: Close the milestone as the released version
         run: |
