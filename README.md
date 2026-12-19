@@ -17,9 +17,11 @@ Pick the version that matches your Liferay:
 
 | Liferay | Version | Branch | Java |
 |---|---|---|---|
-| 7.4 | 7.4.0 | [`7.4.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.4.x) | 17+ |
+| 7.4 and DXP quarterly releases | 7.4.0 | [`7.4.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.4.x) | 17+ |
 | 7.2 | 7.2.1 | [`7.2.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/7.2.x) | 8+ |
 | 6.2 | 6.2.0 | [`6.2.x`](https://github.com/DavidePastore/liferay-journal-article-converter/tree/6.2.x) | 7+ |
+
+`7.4.x` is built against the latest Liferay DXP quarterly release, currently 2026.Q4, set by `liferay.dxp.version` in `pom.xml`. It still targets Java 17, so it also runs on Liferay 7.4 GA132. Building it needs Java 21, and Maven downloads the Liferay APIs from [Liferay's repository](https://repository.liferay.com/nexus/content/groups/public/). Projects that use the library don't need that repository: the published pom has no Liferay BOMs or repositories, and the Liferay APIs are `provided`.
 
 If you use Maven to manage the dependencies in your Java project (and you should!), you do not need to download; just place the following into your POM's <dependencies> section:
 ```xml
@@ -56,7 +58,7 @@ First inspect your Journal Article XML structure.
 
 After create your Java Object that extends the ```ConvertibleJournalArticle``` object.
 
-On Liferay 7.4, Liferay generates the field names (e.g. `Text45852841`), so use each field's **Field Reference**, as set in the structure editor, as the `name` in `@JournalArticleField`. The converter reads the `field-reference` attribute of each `dynamic-element` and falls back to `name` when there is none.
+On Liferay 7.4 and the quarterly releases, Liferay generates the field names (e.g. `Text45852841`), so use each field's **Field Reference**, as set in the structure editor, as the `name` in `@JournalArticleField`. The converter reads the `field-reference` attribute of each `dynamic-element` and falls back to `name` when there is none.
 
 ```java
 public class Foo extends ConvertibleJournalArticle {
