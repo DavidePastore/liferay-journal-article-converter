@@ -6,6 +6,9 @@ on:
     # and a push trigger would run every pull request's CI twice.
     branches: [ '*.x' ]
   pull_request:
+  # Lets the release workflow start CI on the pull request it opens: GitHub starts
+  # no workflows for pull requests opened with GITHUB_TOKEN, except this event.
+  workflow_dispatch:
 
 jobs:
   test:

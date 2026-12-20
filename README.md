@@ -297,7 +297,7 @@ Releases are published to Maven Central by the [Release workflow](.github/workfl
 1. Check that the version in `pom.xml` on `7.4.x` is the version to release plus `-SNAPSHOT`, for example `7.4.0-SNAPSHOT` for `v7.4.0`.
 2. On GitHub, open **Releases → Draft a new release**, create the tag `v7.4.0` with `7.4.x` as the target, and publish the release.
 3. The workflow checks that the tag is on `7.4.x` and matches the pom, sets the version to `7.4.0`, then builds, signs and publishes it, waiting until Maven Central confirms the release is live.
-4. It then closes the `7.4-next` milestone as `7.4.0`, creates a new `7.4-next`, and opens a pull request that moves `7.4.x` to `7.4.1-SNAPSHOT`. GitHub doesn't start CI on pull requests opened by GitHub Actions, so close and reopen that pull request to run the required checks, then merge it.
+4. It then closes the `7.4-next` milestone as `7.4.0`, creates a new `7.4-next`, and opens a pull request that moves `7.4.x` to `7.4.1-SNAPSHOT`. The workflow also starts CI on that pull request, so merge it once the required checks pass.
 
 The first two numbers of a version match the supported Liferay version (`7.4.x` is for Liferay 7.4), and the last number counts this library's releases for it.
 
