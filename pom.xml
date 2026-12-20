@@ -211,6 +211,44 @@
 				</plugins>
 			</build>
 		</profile>
+		<!-- Test libraries that depend on the Liferay release (liferay.dxp.version). Releases since
+		     2025.Q3 use Jakarta EE; earlier ones, such as 2025.Q1 (the same APIs as Liferay 7.4 GA132),
+		     use javax. CI tests both: the earlier ones with -Dliferay.javax -Dliferay.dxp.version=2025.q1.31. -->
+		<profile>
+			<id>liferay-jakarta</id>
+			<activation>
+				<property>
+					<name>!liferay.javax</name>
+				</property>
+			</activation>
+			<dependencies>
+				<dependency>
+					<groupId>com.liferay.jakarta.portlet</groupId>
+					<artifactId>com.liferay.jakarta.portlet-api</artifactId>
+					<scope>test</scope>
+				</dependency>
+				<dependency>
+					<groupId>org.apache.logging.log4j</groupId>
+					<artifactId>log4j-core</artifactId>
+					<scope>test</scope>
+				</dependency>
+			</dependencies>
+		</profile>
+		<profile>
+			<id>liferay-javax</id>
+			<activation>
+				<property>
+					<name>liferay.javax</name>
+				</property>
+			</activation>
+			<dependencies>
+				<dependency>
+					<groupId>javax.portlet</groupId>
+					<artifactId>portlet-api</artifactId>
+					<scope>test</scope>
+				</dependency>
+			</dependencies>
+		</profile>
 	</profiles>
 
 	<dependencies>
@@ -271,24 +309,14 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>org.apache.tomcat</groupId>
+			<artifactId>tomcat-servlet-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<!-- The kernel's LogFactoryUtil logs through Log4j 2 -->
 			<groupId>org.apache.logging.log4j</groupId>
 			<artifactId>log4j-api</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.logging.log4j</groupId>
-			<artifactId>log4j-core</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.liferay.jakarta.portlet</groupId>
-			<artifactId>com.liferay.jakarta.portlet-api</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.tomcat</groupId>
-			<artifactId>tomcat-servlet-api</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
