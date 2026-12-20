@@ -77,6 +77,7 @@ jobs:
     needs: publish
     runs-on: ubuntu-24.04
     permissions:
+      actions: write # start CI on the pull request it opens
       contents: write
       pull-requests: write
       issues: write # milestones
@@ -124,4 +125,8 @@ jobs:
             --title "Start $NEXT_VERSION development" \
             --body "$VERSION was published to Maven Central by [this release run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). This sets the version to \`$NEXT_VERSION\` and shows \`$VERSION\` in the README's Install section.
 
-          Pull requests opened by GitHub Actions don't start CI, so the required checks won't run on their own: close and reopen this pull request to run them."
+          The release run started CI on this branch, so the required checks report here."
+          # GitHub starts no workflows for a pull request opened with GITHUB_TOKEN,
+          # but workflow_dispatch is allowed: run CI on the branch, so the required
+          # checks report on the pull request without closing and reopening it.
+          gh workflow run workflow.yml --ref "$BRANCH"
