@@ -1,6 +1,11 @@
 name: Continuous Integration
 
-on: [push, pull_request]
+on:
+  push:
+    # Only the release branches: other branches get their run from pull_request,
+    # and a push trigger would run every pull request's CI twice.
+    branches: [ '*.x' ]
+  pull_request:
 
 jobs:
   test:
@@ -20,7 +25,17 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: maven
+      - name: Cache Maven dependencies
+        # Not setup-java's cache: it is keyed on the exact pom, so any pom change
+        # made every job download everything again and run into Maven Central's
+        # rate limit (HTTP 429). restore-keys falls back to the latest cache.
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+            maven-${{ runner.os }}-
       - name: Install Maven dependencies
         run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -V
       - name: Launch tests
@@ -53,7 +68,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          cache: maven
+      - name: Cache Maven dependencies
+        # Not setup-java's cache: it is keyed on the exact pom, so any pom change
+        # made every job download everything again and run into Maven Central's
+        # rate limit (HTTP 429). restore-keys falls back to the latest cache.
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+            maven-${{ runner.os }}-
       - name: Install Maven dependencies
         run: mvn install -DskipTests=true -Dmaven.javadoc.skip=true -B -V -Dliferay.javax -Dliferay.dxp.version=2025.q1.31
       - name: Launch tests
