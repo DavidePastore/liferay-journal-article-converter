@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       issues: write
-      pull-requests: read
+      pull-requests: write # a pull request's milestone needs this, not just issues: write
     steps:
       - name: Set the release line's next milestone on pull requests without one
         env:
